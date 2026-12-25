@@ -12,9 +12,9 @@ into a pinned image, mounts a persistent Volume at /vol, and exposes modes:
     modal run modal_app.py::flat_loss
 
 GPU selection: set MODAL_GPU (default L4) in the shell that runs `modal run`.
-No paid job is started by importing this file. Checkpoints are made durable with an
-explicit volume.commit() at checkpoint boundaries (the trainer exits cleanly at its
-time budget); readers in a separate container call volume.reload() first.
+No paid job is started by importing this file. The Volume is committed
+every 5 minutes while a job runs and again when it ends, so checkpoints survive preemption;
+readers in a separate container call volume.reload() first.
 """
 
 import os

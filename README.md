@@ -19,7 +19,7 @@ The test-suite also verifies the samplers analytically: with the exact epsilon-p
 
 ## CIFAR-100 extension
 
-`--dataset cifar100` trains the same unconditional model on CIFAR-100 (100 classes, 500 images/class; no architecture change needed since images are still 32x32 RGB). With `--cfg`, the model uses `num_classes=100` and null label 100, and evaluation labels follow a global cyclic schedule so every class is represented across the whole FID sample set regardless of `fid_batch_size`. FID uses the registered `cifar100-train` reference of `torch-fidelity==0.4.0` (pinned in `requirements.txt`); IS-only evals do not open a reference dataset. CIFAR-10 remains the default and the paper-aligned baseline, never compare CIFAR-10 and CIFAR-100 FIDs as the same distribution. Checkpoints record their dataset/cfg/architecture in `args`; resuming or evaluating with a conflicting configuration fails with a clear error.
+`--dataset cifar100` trains the same unconditional model on CIFAR-100 (100 classes, 500 images/class; no architecture change needed since images are still 32x32 RGB). With `--cfg`, the model uses `num_classes=100` and null label 100, and evaluation labels follow a global cyclic schedule so every class is represented across the whole FID sample set regardless of `fid_batch_size`. FID uses the registered `cifar100-train` reference of `torch-fidelity==0.4.0` (pinned in `requirements.txt`); IS-only evals do not open a reference dataset. CIFAR-10 remains the default and the paper-aligned baseline, never compare CIFAR-10 and CIFAR-100 FIDs as the same distribution. Checkpoints record their dataset/cfg/architecture in `args`; resuming with a conflicting configuration fails with a clear error, while `--mode eval` and `--mode compare` use the configuration saved in the checkpoint and ignore the conflicting flags.
 
 ## Where it differs (on purpose)
 
@@ -113,9 +113,9 @@ Sampling with `w > 0` costs two network passes per step. Checkpoints are detecte
 
 ## Modal runs
 
-`modal_app.py` is a thin execution layer around `train.py` (pinned image, local source packaged
-in, named Volume `ddpm-ddim` mounted at `/vol`, explicit `volume.commit()` at checkpoint
-boundaries and `volume.reload()` before reads). Install the CLI (`pip install modal`) and authenticate
+`modal_app.py` is a thin execution layer around `train.py` (image with pinned torch and torch-fidelity, local source packaged
+in, named Volume `ddpm-ddim` mounted at `/vol`, `volume.commit()` every 5 minutes and when the
+run ends, `volume.reload()` before reads). Install the CLI (`pip install modal`) and authenticate
 (`modal token new`), then:
 
 ```bash
@@ -123,7 +123,7 @@ modal run modal_app.py::preflight                                  # no GPU: imp
 # GPU is chosen by env var: MODAL_GPU=A100 modal run ... (default L4)
 modal run modal_app.py::smoke                            # tiny train, then resume it from the Volume
 modal run modal_app.py::bench    --steps 30                # measured s/step and projected cost
-modal run modal_app.py::train    --epochs 200 --time-budget-hours 5
+modal run modal_app.py::train    --epochs 200 --time-budget-hours 5   # re-run to resume; 200 epochs took about 10 h on an L4
 modal run modal_app.py::evaluate --checkpoint /vol/runs/ddpm/ckpt.pt --sample-steps 50
 modal run modal_app.py::compare                            # same noise through every sampler
 modal run modal_app.py::flat_loss                          # loss by timestep at epochs 5, 20 and 200
