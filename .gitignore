@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+data/
+samples/
+checkpoint*.pt
+*.pt.tmp
+metrics.csv
+eval_results.csv
+*.png
+!assets/
+!assets/*.png
+config.*.json
+environment.*.json
+!figures/*.png
+!results/*.csv
+!results/*.png

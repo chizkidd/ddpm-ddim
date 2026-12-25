@@ -1,0 +1,5 @@
+torch
+torchvision
+numpy
+torch-fidelity==0.4.0
+matplotlib
